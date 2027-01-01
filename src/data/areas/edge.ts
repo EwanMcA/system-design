@@ -5,9 +5,14 @@ export const edge: Area = {
   title: 'Edge & CDN',
   tagline: 'Serving users from nearby',
   map: 'system',
-  cell: { col: 1, row: 0 },
+  cell: { col: 0, row: 0 },
   hue: 200,
   topics: [
+    {
+      id: 'dns',
+      title: 'DNS',
+      summary: 'Turns names into addresses; also a coarse tool for routing and failover.',
+    },
     {
       id: 'cdn-basics',
       title: 'CDN basics',

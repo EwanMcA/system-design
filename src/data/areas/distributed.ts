@@ -38,5 +38,10 @@ export const distributed: Area = {
       title: 'Unique IDs & clocks',
       summary: 'Snowflake, UUIDs, clock skew and logical time.',
     },
+    {
+      id: 'latency-numbers',
+      title: 'Latency numbers',
+      summary: 'Orders of magnitude for memory, disk and network, for estimates.',
+    },
   ],
 }

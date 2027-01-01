@@ -3,7 +3,7 @@ import { areas, connections, findArea } from '../data'
 import type { Area, AreaMap, Connection } from '../data/types'
 
 export const AREA_WIDTH = 600
-export const AREA_HEIGHT = 440
+export const AREA_HEIGHT = 520
 const GAP_X = 200
 const GAP_Y = 140
 

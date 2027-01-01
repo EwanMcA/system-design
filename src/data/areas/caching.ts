@@ -5,7 +5,7 @@ export const caching: Area = {
   title: 'Caching',
   tagline: 'Trading freshness for speed',
   map: 'system',
-  cell: { col: 2, row: 1 },
+  cell: { col: 1, row: 1 },
   hue: 30,
   topics: [
     {

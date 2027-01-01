@@ -5,7 +5,7 @@ export const api: Area = {
   title: 'API layer',
   tagline: 'The contract with clients',
   map: 'system',
-  cell: { col: 2, row: 0 },
+  cell: { col: 1, row: 0 },
   hue: 145,
   topics: [
     {
@@ -37,6 +37,11 @@ export const api: Area = {
       id: 'versioning',
       title: 'Versioning',
       summary: 'Evolving a contract without breaking existing clients.',
+    },
+    {
+      id: 'realtime-transports',
+      title: 'Real-time transports',
+      summary: 'Long polling, server-sent events and WebSockets.',
     },
   ],
 }

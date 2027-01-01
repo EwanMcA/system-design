@@ -5,7 +5,7 @@ export const services: Area = {
   title: 'Services & compute',
   tagline: 'Where the logic runs',
   map: 'system',
-  cell: { col: 3, row: 0 },
+  cell: { col: 2, row: 0 },
   hue: 110,
   topics: [
     {

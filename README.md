@@ -32,7 +32,7 @@ All content is typed data in `src/data`:
   `title` and `summary` are required; the panel shows whichever of `concepts`,
   `tradeoffs`, `interviewTips` and `related` are filled in. See
   `caching-strategies` in `caching.ts` for a complete example. An area has room
-  for about six topics at its current size.
+  for about eight topics at its current size.
 - **A new area:** add a file in `src/data/areas`, choose its `map`,
   give it a free grid `cell`, and list it in `src/data/index.ts`.
 - **An arrow between areas:** add to `connections` in `src/data/index.ts`.

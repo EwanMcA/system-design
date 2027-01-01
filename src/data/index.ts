@@ -1,4 +1,3 @@
-import { networking } from './areas/networking'
 import { edge } from './areas/edge'
 import { api } from './areas/api'
 import { services } from './areas/services'
@@ -20,7 +19,6 @@ export const conceptsMap: AreaMap = { id: 'concepts', title: 'Concepts' }
 export const maps: AreaMap[] = [systemMap, conceptsMap]
 
 export const areas: Area[] = [
-  networking,
   edge,
   api,
   services,
@@ -36,11 +34,11 @@ export const areas: Area[] = [
 
 /** The path of a typical request. Kept to grid neighbours so arrows stay short. */
 export const connections: Connection[] = [
-  { from: 'networking', to: 'edge', label: 'connect' },
   { from: 'edge', to: 'api', label: 'requests' },
   { from: 'api', to: 'services', label: 'route' },
   { from: 'services', to: 'messaging', label: 'async work' },
   { from: 'api', to: 'caching', label: 'hot reads' },
+  { from: 'services', to: 'databases', label: 'read, write' },
   { from: 'caching', to: 'databases', label: 'on a miss' },
   { from: 'databases', to: 'storage', label: 'blobs, index' },
 ]
