@@ -4,7 +4,8 @@ export const reliability: Area = {
   id: 'reliability',
   title: 'Reliability',
   tagline: 'Staying up when parts fail',
-  cell: { col: 1, row: 2 },
+  map: 'concepts',
+  cell: { col: 1, row: 0 },
   hue: 15,
   topics: [
     {

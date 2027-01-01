@@ -4,6 +4,7 @@ export const edge: Area = {
   id: 'edge',
   title: 'Edge & CDN',
   tagline: 'Serving users from nearby',
+  map: 'system',
   cell: { col: 1, row: 0 },
   hue: 200,
   topics: [

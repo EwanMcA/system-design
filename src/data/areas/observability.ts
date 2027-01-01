@@ -4,7 +4,8 @@ export const observability: Area = {
   id: 'observability',
   title: 'Observability',
   tagline: 'Knowing what is going on',
-  cell: { col: 2, row: 2 },
+  map: 'concepts',
+  cell: { col: 0, row: 1 },
   hue: 175,
   topics: [
     {

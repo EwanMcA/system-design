@@ -4,7 +4,8 @@ export const security: Area = {
   id: 'security',
   title: 'Security',
   tagline: 'Keeping the wrong people out',
-  cell: { col: 3, row: 2 },
+  map: 'concepts',
+  cell: { col: 1, row: 1 },
   hue: 325,
   topics: [
     {

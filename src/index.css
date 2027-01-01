@@ -63,8 +63,8 @@ button {
 .header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 16px;
+  align-items: center;
+  gap: 8px 20px;
   padding: 12px 24px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
@@ -75,11 +75,32 @@ button {
 }
 
 .header nav {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--ground);
+}
+
+.header nav button {
+  padding: 4px 14px;
+  border-radius: 7px;
   color: var(--ink-soft);
 }
 
-.header button:hover {
-  text-decoration: underline;
+.header nav button[aria-current] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.header-area {
+  color: var(--ink-soft);
+}
+
+.header nav button:hover,
+.header-area:hover {
+  color: var(--ink);
 }
 
 /* Map */

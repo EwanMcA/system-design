@@ -4,6 +4,7 @@ export const api: Area = {
   id: 'api',
   title: 'API layer',
   tagline: 'The contract with clients',
+  map: 'system',
   cell: { col: 2, row: 0 },
   hue: 145,
   topics: [

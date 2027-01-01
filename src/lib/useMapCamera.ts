@@ -1,6 +1,5 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { useReactFlow } from '@xyflow/react'
-import { findArea } from '../data'
 import { areaRect, mapRect } from './layout'
 import { toHash, type MapLocation } from './location'
 
@@ -12,17 +11,19 @@ const PANEL_HEIGHT_NARROW = 0.55
 const BOTTOM_PADDING = 64
 
 /** Keeps the viewport pointed at the current location. */
-export function useMapCamera({ area, topic }: MapLocation) {
+export function useMapCamera({ map, area, topic }: MapLocation) {
   const { fitBounds, viewportInitialized } = useReactFlow()
-  const areaId = area?.id
+  const shownMap = useRef(map)
   const isPanelOpen = Boolean(topic)
 
   const focus = useCallback(() => {
-    const target = areaId ? findArea(areaId) : undefined
     const narrow = window.matchMedia(NARROW_SCREEN).matches
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    void fitBounds(target ? areaRect(target) : mapRect, {
-      duration: reduceMotion ? 0 : 600,
+    // Panning between separate maps would be meaningless, so cut instead.
+    const changedMap = shownMap.current !== map
+    shownMap.current = map
+    void fitBounds(area ? areaRect(area) : mapRect(map), {
+      duration: reduceMotion || changedMap ? 0 : 600,
       padding: {
         top: '24px',
         left: '24px',
@@ -33,7 +34,7 @@ export function useMapCamera({ area, topic }: MapLocation) {
             : `${BOTTOM_PADDING}px`,
       },
     })
-  }, [areaId, isPanelOpen, fitBounds])
+  }, [map, area, isPanelOpen, fitBounds])
 
   useEffect(() => {
     if (viewportInitialized) focus()
@@ -41,11 +42,11 @@ export function useMapCamera({ area, topic }: MapLocation) {
 
   /** Navigate, or re-centre if we are already there but have panned away. */
   return useCallback(
-    (nextAreaId?: string, nextTopicId?: string) => {
-      const next = toHash(nextAreaId, nextTopicId)
-      if (next === toHash(areaId, topic?.id)) focus()
+    (nextId: string, nextTopicId?: string) => {
+      const next = toHash(nextId, nextTopicId)
+      if (next === toHash(area?.id ?? map.id, topic?.id)) focus()
       else window.location.hash = next
     },
-    [areaId, topic?.id, focus],
+    [map, area, topic, focus],
   )
 }

@@ -4,6 +4,7 @@ export const networking: Area = {
   id: 'networking',
   title: 'Networking',
   tagline: 'How requests find and reach you',
+  map: 'system',
   cell: { col: 0, row: 0 },
   hue: 235,
   topics: [

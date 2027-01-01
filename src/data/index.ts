@@ -10,7 +10,14 @@ import { distributed } from './areas/distributed'
 import { reliability } from './areas/reliability'
 import { observability } from './areas/observability'
 import { security } from './areas/security'
-import type { Area, Connection, Topic } from './types'
+import type { Area, AreaMap, Connection, Topic } from './types'
+
+/** The path a request takes, and the ideas that apply all along it. */
+export const systemMap: AreaMap = { id: 'system', title: 'System' }
+export const conceptsMap: AreaMap = { id: 'concepts', title: 'Concepts' }
+
+/** In tab order. */
+export const maps: AreaMap[] = [systemMap, conceptsMap]
 
 export const areas: Area[] = [
   networking,
@@ -37,6 +44,10 @@ export const connections: Connection[] = [
   { from: 'caching', to: 'databases', label: 'on a miss' },
   { from: 'databases', to: 'storage', label: 'blobs, index' },
 ]
+
+export function findMap(mapId: string): AreaMap | undefined {
+  return maps.find((map) => map.id === mapId)
+}
 
 export function findArea(areaId: string): Area | undefined {
   return areas.find((area) => area.id === areaId)

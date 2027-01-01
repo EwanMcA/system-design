@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { areas, connections, findArea, findTopic } from './index'
+import { areas, connections, maps, findArea, findTopic } from './index'
 
 const duplicates = (values: string[]) =>
   values.filter((value, index) => values.indexOf(value) !== index)
 
 describe('map data', () => {
-  it('has unique area ids and grid cells', () => {
-    expect(duplicates(areas.map((area) => area.id))).toEqual([])
-    expect(duplicates(areas.map(({ cell }) => `${cell.col},${cell.row}`))).toEqual([])
+  it('has unique map and area ids, and no overlapping areas', () => {
+    expect(duplicates([...maps, ...areas].map(({ id }) => id))).toEqual([])
+    expect(duplicates(areas.map(({ map, cell }) => `${map} ${cell.col},${cell.row}`))).toEqual([])
   })
 
   it('has unique topic ids within each area', () => {
@@ -33,11 +33,12 @@ describe('map data', () => {
     expect(broken).toEqual([])
   })
 
-  it('only connects neighbouring areas that exist', () => {
+  it('only connects areas that exist and are neighbours on the same map', () => {
     for (const { from, to } of connections) {
       const a = findArea(from)
       const b = findArea(to)
       if (!a || !b) throw new Error(`Unknown area in connection ${from} -> ${to}`)
+      expect(a.map, `${from} -> ${to}`).toBe(b.map)
       const distance = Math.abs(a.cell.col - b.cell.col) + Math.abs(a.cell.row - b.cell.row)
       expect(distance, `${from} -> ${to}`).toBe(1)
     }

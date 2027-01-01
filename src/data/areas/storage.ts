@@ -4,6 +4,7 @@ export const storage: Area = {
   id: 'storage',
   title: 'Storage & search',
   tagline: 'Blobs, files and finding things',
+  map: 'system',
   cell: { col: 0, row: 1 },
   hue: 60,
   topics: [

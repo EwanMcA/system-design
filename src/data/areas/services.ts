@@ -4,6 +4,7 @@ export const services: Area = {
   id: 'services',
   title: 'Services & compute',
   tagline: 'Where the logic runs',
+  map: 'system',
   cell: { col: 3, row: 0 },
   hue: 110,
   topics: [

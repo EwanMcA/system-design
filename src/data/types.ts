@@ -20,19 +20,27 @@ export interface Topic {
   related?: TopicRef[]
 }
 
+/** One of the separate maps, shown as tabs. */
+export interface AreaMap {
+  /** Shares the URL's first segment with area ids, so must differ from them. */
+  id: 'system' | 'concepts'
+  title: string
+}
+
 export interface Area {
-  /** Unique across the map. Used in the URL, so changing it breaks links. */
+  /** Unique across all maps. Used in the URL, so changing it breaks links. */
   id: string
   title: string
   tagline: string
-  /** Position on the map grid, zero-based. */
+  map: AreaMap['id']
+  /** Position on that map's grid, zero-based. */
   cell: { col: number; row: number }
   /** OKLCH hue (0-360) that the area's colours are derived from. */
   hue: number
   topics: Topic[]
 }
 
-/** An arrow on the map between two neighbouring areas. */
+/** An arrow between two neighbouring areas on the same map. */
 export interface Connection {
   from: string
   to: string

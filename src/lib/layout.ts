@@ -1,6 +1,6 @@
 import { MarkerType, Position, type Edge, type Node, type Rect } from '@xyflow/react'
 import { areas, connections, findArea } from '../data'
-import type { Area } from '../data/types'
+import type { Area, AreaMap, Connection } from '../data/types'
 
 export const AREA_WIDTH = 600
 export const AREA_HEIGHT = 440
@@ -18,17 +18,21 @@ export function areaRect({ cell }: Area): Rect {
   }
 }
 
-export const mapRect: Rect = {
-  x: 0,
-  y: 0,
-  width: Math.max(...areas.map((area) => areaRect(area).x)) + AREA_WIDTH,
-  height: Math.max(...areas.map((area) => areaRect(area).y)) + AREA_HEIGHT,
+/** The bounds of a whole map. */
+export function mapRect({ id }: AreaMap): Rect {
+  const rects = areas.filter((area) => area.map === id).map(areaRect)
+  return {
+    x: 0,
+    y: 0,
+    width: Math.max(...rects.map(({ x }) => x)) + AREA_WIDTH,
+    height: Math.max(...rects.map(({ y }) => y)) + AREA_HEIGHT,
+  }
 }
 
-export const nodes: AreaNode[] = areas.map((area) => {
+function toNode(area: Area): AreaNode {
   const { x, y, width, height } = areaRect(area)
   return { id: area.id, type: 'area', position: { x, y }, width, height, data: { area } }
-})
+}
 
 /** The sides of two neighbouring areas that face each other. */
 function facingSides(from: Area, to: Area): [Position, Position] {
@@ -38,19 +42,33 @@ function facingSides(from: Area, to: Area): [Position, Position] {
   return [Position.Top, Position.Bottom]
 }
 
-export const edges: Edge[] = connections.flatMap(({ from, to, label }) => {
+function toEdge({ from, to, label }: Connection): Edge[] {
   const source = findArea(from)
   const target = findArea(to)
   if (!source || !target) return []
   const [sourceHandle, targetHandle] = facingSides(source, target)
+  return [
+    {
+      id: `${from}-${to}`,
+      source: from,
+      target: to,
+      sourceHandle,
+      targetHandle,
+      label,
+      type: 'straight',
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+        width: 16,
+        height: 16,
+        color: 'var(--ink-soft)',
+      },
+    },
+  ]
+}
+
+export function mapElements({ id }: AreaMap): { nodes: AreaNode[]; edges: Edge[] } {
   return {
-    id: `${from}-${to}`,
-    source: from,
-    target: to,
-    sourceHandle,
-    targetHandle,
-    label,
-    type: 'straight',
-    markerEnd: { type: MarkerType.ArrowClosed, width: 16, height: 16, color: 'var(--ink-soft)' },
+    nodes: areas.filter((area) => area.map === id).map(toNode),
+    edges: connections.filter(({ from }) => findArea(from)?.map === id).flatMap(toEdge),
   }
-})
+}

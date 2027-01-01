@@ -4,6 +4,7 @@ export const messaging: Area = {
   id: 'messaging',
   title: 'Messaging & streaming',
   tagline: 'Decoupling work in time',
+  map: 'system',
   cell: { col: 3, row: 1 },
   hue: 345,
   topics: [

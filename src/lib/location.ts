@@ -1,9 +1,10 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import { findArea, findTopic } from '../data'
-import type { Area, Topic } from '../data/types'
+import { findArea, findMap, findTopic, systemMap } from '../data'
+import type { Area, AreaMap, Topic } from '../data/types'
 
-/** What the map is looking at. No area means the whole map. */
+/** What we are looking at. No area means the whole of `map`. */
 export interface MapLocation {
+  map: AreaMap
   area?: Area
   topic?: Topic
 }
@@ -13,14 +14,17 @@ export interface MapLocation {
 
 /** Unknown ids fall back to the nearest level that does exist. */
 export function parseHash(hash: string): MapLocation {
-  const [areaId, topicId] = hash.replace(/^#\/?/, '').split('/')
-  const area = findArea(areaId)
+  const [id, topicId] = hash.replace(/^#\/?/, '').split('/')
+  const area = findArea(id)
   const topic = area && topicId ? findTopic(area.id, topicId) : undefined
-  return { area, topic }
+  const map = findMap(area?.map ?? id) ?? systemMap
+  return { map, area, topic }
 }
 
-export function toHash(areaId?: string, topicId?: string): string {
-  return '#/' + [areaId, topicId].filter(Boolean).join('/')
+/** Takes a map or area id. The system map is the home page, so it gets `#/`. */
+export function toHash(id: string, topicId?: string): string {
+  if (id === systemMap.id) return '#/'
+  return '#/' + [id, topicId].filter(Boolean).join('/')
 }
 
 function subscribe(onChange: () => void) {

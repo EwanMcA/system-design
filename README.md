@@ -1,8 +1,13 @@
 # The big map of system design
 
-An interactive map of system design. Each area (databases, caching, the API
-layer, edge and so on) is a region you can zoom into to find its topics, and
-each topic opens notes on concepts, trade-offs and interview tips.
+An interactive map of system design. Each area is a region you can zoom into to
+find its topics, and each topic opens notes on concepts, trade-offs and
+interview tips. There are two maps, shown as tabs:
+
+- **System:** the parts a request passes through, such as the edge, the API
+  layer, caching and databases, with arrows between them.
+- **Concepts:** what applies to all of those parts, such as reliability and
+  security.
 
 It is a study tool for software engineering interviews, published at
 <https://ewanmca.github.io/system-design/>.
@@ -28,8 +33,8 @@ All content is typed data in `src/data`:
   `tradeoffs`, `interviewTips` and `related` are filled in. See
   `caching-strategies` in `caching.ts` for a complete example. An area has room
   for about six topics at its current size.
-- **A new area:** add a file in `src/data/areas`, give it a free grid `cell`,
-  and list it in `src/data/index.ts`.
+- **A new area:** add a file in `src/data/areas`, choose its `map`,
+  give it a free grid `cell`, and list it in `src/data/index.ts`.
 - **An arrow between areas:** add to `connections` in `src/data/index.ts`.
 
 `npm test` catches broken links, duplicate ids and overlapping areas.

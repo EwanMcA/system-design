@@ -4,7 +4,8 @@ export const distributed: Area = {
   id: 'distributed',
   title: 'Distributed systems',
   tagline: 'Theory underneath it all',
-  cell: { col: 0, row: 2 },
+  map: 'concepts',
+  cell: { col: 0, row: 0 },
   hue: 300,
   topics: [
     {
