@@ -1,0 +1,365 @@
+:root {
+  color-scheme: light dark;
+  --ink: light-dark(#1f2a33, #e6ebef);
+  --ink-soft: light-dark(#55626d, #a3b0bb);
+  --ground: light-dark(#eef2f3, #12181d);
+  --surface: light-dark(#ffffff, #1b2329);
+  --line: light-dark(#cfd8dd, #33404a);
+
+  font-family: system-ui, sans-serif;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--ground);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+p,
+ul {
+  margin: 0;
+}
+
+#root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+/* Anything tinted with its own colour sets --hue inline. */
+.area,
+.group,
+.panel {
+  --tint: light-dark(oklch(0.93 0.045 var(--hue)), oklch(0.28 0.045 var(--hue)));
+  --tint-line: light-dark(oklch(0.72 0.1 var(--hue)), oklch(0.5 0.09 var(--hue)));
+  --tint-ink: light-dark(oklch(0.38 0.1 var(--hue)), oklch(0.87 0.07 var(--hue)));
+}
+
+:focus-visible {
+  outline: 3px solid var(--tint-line, currentColor);
+  outline-offset: 2px;
+}
+
+/* Header */
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.header h1 {
+  font-size: 1.125rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--ground);
+}
+
+.tabs button {
+  padding: 4px 14px;
+  border-radius: 7px;
+  color: var(--ink-soft);
+}
+
+.tabs button[aria-current] {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.breadcrumb {
+  color: var(--ink-soft);
+}
+
+.breadcrumb button + button::before {
+  content: '›';
+  margin: 0 8px;
+}
+
+.tabs button:hover,
+.breadcrumb button:hover {
+  color: var(--ink);
+}
+
+/* Map */
+
+.map {
+  flex: 1;
+  min-height: 0;
+}
+
+.map .react-flow {
+  --xy-background-color: var(--ground);
+  --xy-background-pattern-color: var(--line);
+  --xy-edge-stroke: var(--ink-soft);
+  --xy-edge-stroke-width: 3;
+  --xy-edge-label-background-color: var(--ground);
+  --xy-edge-label-color: var(--ink-soft);
+}
+
+.map .react-flow__edge-text {
+  font-size: 30px;
+}
+
+.map .react-flow__handle {
+  visibility: hidden;
+}
+
+.area {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: 3px solid var(--tint-line);
+  border-radius: 28px;
+  background: var(--tint);
+  color: var(--tint-ink);
+}
+
+/* React Flow turns pointer events off on nodes that can't be selected. */
+.area button,
+.group button {
+  pointer-events: all;
+}
+
+/* The group's areas are separate nodes, drawn on top of this frame. */
+.group {
+  position: relative;
+  height: 100%;
+  border: 3px dashed var(--tint-line);
+  border-radius: 48px;
+  background: color-mix(in oklab, var(--tint) 45%, var(--ground));
+  color: var(--tint-ink);
+}
+
+/* Keep the height in step with GROUP_HEADER in layout.ts. */
+.group-header {
+  width: 100%;
+  height: 117px;
+  padding: 0 40px;
+  border-radius: 45px 45px 0 0;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.group-header:hover {
+  background: var(--tint);
+}
+
+.area-overview,
+.area-detail {
+  position: absolute;
+  inset: 0;
+  transition:
+    opacity 200ms,
+    visibility 200ms;
+}
+
+.map[data-zoom='detail'] .area-overview,
+.map[data-zoom='overview'] .area-detail {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.area-overview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  padding: 24px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.area-overview:hover {
+  background: var(--surface);
+}
+
+.area-title {
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.area[data-nested] .area-title {
+  font-size: 56px;
+}
+
+.area-tagline {
+  font-size: 34px;
+}
+
+.area-detail {
+  display: flex;
+  flex-direction: column;
+  padding: 20px 24px 24px;
+}
+
+.area-detail h2 {
+  font-size: 28px;
+  line-height: 1.2;
+}
+
+.area-detail ul {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 1fr;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.topic {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--tint-line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.topic:hover {
+  background: var(--tint);
+}
+
+.topic strong {
+  display: block;
+  font-size: 17px;
+}
+
+.topic span {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* Topic panel. Keep its size in step with useMapCamera.ts. */
+
+.panel {
+  position: absolute;
+  z-index: 10;
+  inset: 0 0 0 auto;
+  width: 440px;
+  padding: 24px;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  border-top: 6px solid var(--tint-line);
+  background: var(--surface);
+}
+
+.panel-close {
+  float: right;
+  width: 40px;
+  height: 40px;
+  margin: -8px -8px 0 0;
+  border-radius: 8px;
+  font-size: 28px;
+  line-height: 1;
+  text-align: center;
+}
+
+.panel-close:hover {
+  background: var(--tint);
+}
+
+.panel-area,
+.panel h3,
+.panel h4 {
+  color: var(--tint-ink);
+}
+
+.panel h2 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  outline: none;
+}
+
+.panel-summary {
+  margin-top: 8px;
+  font-size: 1.0625rem;
+}
+
+.panel-stub {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px dashed var(--tint-line);
+  border-radius: 12px;
+  color: var(--ink-soft);
+}
+
+.panel section {
+  margin-top: 28px;
+}
+
+.panel ul {
+  padding-left: 20px;
+}
+
+.panel li {
+  margin-top: 6px;
+}
+
+.panel a {
+  color: var(--tint-ink);
+}
+
+.tradeoff {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--tint);
+}
+
+.tradeoff h5 {
+  margin-top: 8px;
+  font-size: 0.875rem;
+}
+
+@media (max-width: 720px) {
+  .panel {
+    inset: auto 0 0;
+    width: auto;
+    height: 55%;
+    border-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .area-overview,
+  .area-detail {
+    transition: none;
+  }
+}
