@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { footprint, facingHandles } from '../lib/layout'
+import { flatten } from '../lib/bubbles'
+import { bubbleFor, footprint, facingHandles } from '../lib/layout'
 import { areas, connections, findArea, findGroup, findTopic, groups, maps } from './index'
 
 const duplicates = (values: string[]) =>
@@ -14,10 +15,10 @@ describe('map data', () => {
     expect(duplicates(areas.map(({ map, cell }) => `${map} ${cell.col},${cell.row}`))).toEqual([])
   })
 
-  it('has unique topic ids within each area', () => {
-    for (const area of areas) {
-      expect(duplicates(area.topics.map((topic) => topic.id)), area.id).toEqual([])
-    }
+  it('gives every bubble its own path', () => {
+    const paths = areas.flatMap((area) => flatten(bubbleFor(area))).map(({ path }) => path)
+    expect(duplicates(paths)).toEqual([])
+    for (const path of paths) expect(path).toMatch(/^[a-z0-9-]+(\/[a-z0-9-]+)*$/)
   })
 
   it('uses URL-safe ids', () => {

@@ -20,10 +20,22 @@ export const caching: Area = {
       title: 'Caching strategies',
       summary: 'Cache-aside, read-through, write-through and write-behind.',
       concepts: [
-        'Cache-aside: the application checks the cache, loads from the database on a miss, then fills the cache. Writes update the database and delete the cached key.',
-        'Read-through: the same flow, but the cache itself loads from the database on a miss.',
-        'Write-through: each write goes to the cache and the database before it is acknowledged.',
-        'Write-behind: writes are acknowledged once in the cache and flushed to the database later.',
+        {
+          title: 'Cache-aside',
+          text: 'The application checks the cache, loads from the database on a miss, then fills the cache. Writes update the database and delete the cached key.',
+        },
+        {
+          title: 'Read-through',
+          text: 'The same flow, but the cache itself loads from the database on a miss.',
+        },
+        {
+          title: 'Write-through',
+          text: 'Each write goes to the cache and the database before it is acknowledged.',
+        },
+        {
+          title: 'Write-behind',
+          text: 'Writes are acknowledged once in the cache and flushed to the database later.',
+        },
       ],
       tradeoffs: [
         {

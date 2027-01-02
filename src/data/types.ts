@@ -1,22 +1,28 @@
 /** A reference to a topic in any area, as `areaId/topicId`. */
 export type TopicRef = `${string}/${string}`
 
+/**
+ * A bubble of its own: a line of text, or a title with more inside. Notes can
+ * hold further notes, as deep as the subject needs.
+ */
+export type Note = string | { title: string; text?: string; notes?: Note[] }
+
 export interface Tradeoff {
   option: string
-  pros: string[]
-  cons: string[]
+  pros: Note[]
+  cons: Note[]
 }
 
 export interface Topic {
   /** Unique within its area. Used in the URL, so changing it breaks links. */
   id: string
   title: string
-  /** One line, shown on the map itself. */
+  /** One line, shown under the title. */
   summary: string
-  /** Everything below is optional and shown in the detail panel. */
-  concepts?: string[]
+  /** Everything below is optional. Each becomes a bubble inside the topic. */
+  concepts?: Note[]
   tradeoffs?: Tradeoff[]
-  interviewTips?: string[]
+  interviewTips?: Note[]
   related?: TopicRef[]
 }
 

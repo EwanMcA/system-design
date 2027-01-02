@@ -2,8 +2,7 @@ import { useEffect } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
 import { maps, systemMap } from './data'
 import { SystemMap } from './components/SystemMap'
-import { TopicPanel } from './components/TopicPanel'
-import { useMapLocation } from './lib/location'
+import { parentPathOf, useMapLocation } from './lib/location'
 import { NavigateContext } from './lib/navigation'
 import { useMapCamera } from './lib/useMapCamera'
 
@@ -17,20 +16,17 @@ export default function App() {
 
 function MapApp() {
   const location = useMapLocation()
-  const navigate = useMapCamera(location)
-  const { map, group, area, topic } = location
+  const { navigate, follow } = useMapCamera(location)
+  const { map, group, trail } = location
 
-  // Escape steps out one level: topic, area, group, then the whole map.
+  // Escape steps out one level.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      if (area && topic) navigate(area.id)
-      else if (area && group) navigate(group.id)
-      else navigate(map.id)
+      if (event.key === 'Escape') navigate(parentPathOf(location))
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [navigate, map, group, area, topic])
+  }, [navigate, location])
 
   return (
     <NavigateContext value={navigate}>
@@ -49,28 +45,18 @@ function MapApp() {
             </button>
           ))}
         </nav>
-        {(group || area) && (
+        {(group || trail.length > 0) && (
           <nav className="breadcrumb" aria-label="Breadcrumb">
-            {[group, area].map(
-              (place) =>
-                place && (
-                  <button key={place.id} onClick={() => navigate(place.id)}>
-                    {place.title}
-                  </button>
-                ),
-            )}
+            {group && <button onClick={() => navigate(group.id)}>{group.title}</button>}
+            {trail.map(({ path, title }) => (
+              <button key={path} onClick={() => navigate(path)}>
+                {title}
+              </button>
+            ))}
           </nav>
         )}
       </header>
-      <SystemMap map={map} isTopicOpen={Boolean(topic)} />
-      {area && topic && (
-        <TopicPanel
-          key={`${area.id}/${topic.id}`}
-          area={area}
-          topic={topic}
-          onClose={() => navigate(area.id)}
-        />
-      )}
+      <SystemMap map={map} onMoveEnd={follow} />
     </NavigateContext>
   )
 }

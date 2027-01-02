@@ -46,9 +46,8 @@ button {
 }
 
 /* Anything tinted with its own colour sets --hue inline. */
-.area,
-.group,
-.panel {
+.bubble,
+.group {
   --tint: light-dark(oklch(0.93 0.045 var(--hue)), oklch(0.28 0.045 var(--hue)));
   --tint-line: light-dark(oklch(0.72 0.1 var(--hue)), oklch(0.5 0.09 var(--hue)));
   --tint-ink: light-dark(oklch(0.38 0.1 var(--hue)), oklch(0.87 0.07 var(--hue)));
@@ -96,7 +95,16 @@ button {
 }
 
 .breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
   color: var(--ink-soft);
+}
+
+.breadcrumb button {
+  max-width: 16em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .breadcrumb button + button::before {
@@ -133,18 +141,8 @@ button {
   visibility: hidden;
 }
 
-.area {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border: 3px solid var(--tint-line);
-  border-radius: 28px;
-  background: var(--tint);
-  color: var(--tint-ink);
-}
-
 /* React Flow turns pointer events off on nodes that can't be selected. */
-.area button,
+.bubble button,
 .group button {
   pointer-events: all;
 }
@@ -154,7 +152,7 @@ button {
   position: relative;
   height: 100%;
   border: 3px dashed var(--tint-line);
-  border-radius: 48px;
+  border-radius: 88px;
   background: color-mix(in oklab, var(--tint) 45%, var(--ground));
   color: var(--tint-ink);
 }
@@ -163,8 +161,8 @@ button {
 .group-header {
   width: 100%;
   height: 117px;
-  padding: 0 40px;
-  border-radius: 45px 45px 0 0;
+  padding: 0 56px;
+  border-radius: 85px 85px 0 0;
   font-size: 64px;
   font-weight: 700;
   line-height: 1;
@@ -174,192 +172,149 @@ button {
   background: var(--tint);
 }
 
-.area-overview,
-.area-detail {
+/*
+ * Bubbles. Each is drawn at the same size and scaled down into its parent, so
+ * these lengths hold at every depth. Keep the sizes in step with bubbles.ts.
+ */
+
+.bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 600px;
+  height: 400px;
+  transform-origin: 0 0;
+  border-radius: 64px;
+  background: var(--tint);
+  color: var(--tint-ink);
+}
+
+/*
+ * Not a border on the bubble itself, as that would shift everything inside it,
+ * and the camera would miss by more at each depth.
+ */
+.bubble::before {
+  content: '';
   position: absolute;
   inset: 0;
-  transition:
-    opacity 200ms,
-    visibility 200ms;
+  border: 4px solid var(--tint-line);
+  border-radius: inherit;
+  pointer-events: none;
 }
 
-.map[data-zoom='detail'] .area-overview,
-.map[data-zoom='overview'] .area-detail {
-  visibility: hidden;
-  opacity: 0;
+/* Alternate, so that each layer stands out from the one around it. */
+.bubble[data-depth='odd'] {
+  background: var(--surface);
 }
 
-.area-overview {
+.bubble[data-stub]::before {
+  border-style: dashed;
+}
+
+.bubble .bubble {
+  animation: appear 300ms;
+}
+
+.bubble-face {
+  position: absolute;
+  inset: 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
-  width: 100%;
-  padding: 24px;
-  border-radius: 24px;
+  gap: 14px;
+  padding: 20px 32px;
+  border-radius: 60px;
   text-align: center;
+  overflow-wrap: break-word;
+  animation: appear 300ms;
 }
 
-.area-overview:hover {
-  background: var(--surface);
+.bubble-face > * {
+  max-width: 100%;
 }
 
-.area-title {
-  font-size: 72px;
+.bubble-face:hover {
+  background: color-mix(in oklab, var(--tint-line) 22%, transparent);
+}
+
+.bubble-title {
+  font-size: 60px;
   font-weight: 700;
   line-height: 1.05;
 }
 
-.area[data-nested] .area-title {
-  font-size: 56px;
-}
-
-.area-tagline {
+.bubble-text {
   font-size: 34px;
-}
-
-.area-detail {
-  display: flex;
-  flex-direction: column;
-  padding: 20px 24px 24px;
-}
-
-.area-detail h2 {
-  font-size: 28px;
-  line-height: 1.2;
-}
-
-.area-detail ul {
-  display: grid;
-  flex: 1;
-  grid-template-columns: 1fr 1fr;
-  grid-auto-rows: 1fr;
-  gap: 12px;
-  margin-top: 14px;
-  padding: 0;
-  list-style: none;
-}
-
-.topic {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 10px 14px;
-  border: 1px solid var(--tint-line);
-  border-radius: 12px;
-  background: var(--surface);
+  line-height: 1.3;
   color: var(--ink);
 }
 
-.topic:hover {
-  background: var(--tint);
+.bubble[data-size='medium'] > .bubble-face .bubble-title {
+  font-size: 46px;
 }
 
-.topic strong {
-  display: block;
-  font-size: 17px;
+.bubble[data-size='small'] > .bubble-face .bubble-title {
+  font-size: 40px;
 }
 
-.topic span {
-  font-size: 14px;
+.bubble[data-size='small'] > .bubble-face .bubble-text {
+  font-size: 29px;
+}
+
+.bubble-stub {
+  font-size: 22px;
   color: var(--ink-soft);
 }
 
-/* Topic panel. Keep its size in step with useMapCamera.ts. */
-
-.panel {
-  position: absolute;
-  z-index: 10;
-  inset: 0 0 0 auto;
-  width: 440px;
-  padding: 24px;
-  overflow-y: auto;
-  border-left: 1px solid var(--line);
-  border-top: 6px solid var(--tint-line);
-  background: var(--surface);
+/* One dot for each bubble inside. */
+.bubble-peek {
+  display: flex;
+  gap: 10px;
 }
 
-.panel-close {
-  float: right;
-  width: 40px;
-  height: 40px;
-  margin: -8px -8px 0 0;
+.bubble-peek i {
+  width: 24px;
+  height: 16px;
+  border: 3px solid var(--tint-line);
   border-radius: 8px;
-  font-size: 28px;
-  line-height: 1;
-  text-align: center;
 }
 
-.panel-close:hover {
-  background: var(--tint);
+/* An open bubble's face shrinks to a header. A new name restarts the fade. */
+.bubble[data-open] > .bubble-face {
+  bottom: auto;
+  gap: 4px;
+  height: 92px;
+  padding: 8px 56px 0;
+  border-radius: 60px 60px 20px 20px;
+  animation-name: appear-open;
 }
 
-.panel-area,
-.panel h3,
-.panel h4 {
-  color: var(--tint-ink);
+.bubble[data-open] > .bubble-face .bubble-title {
+  font-size: 30px;
 }
 
-.panel h2 {
-  font-size: 1.75rem;
-  line-height: 1.2;
-  outline: none;
+.bubble[data-open] > .bubble-face .bubble-text {
+  font-size: 17px;
+  line-height: 1.25;
 }
 
-.panel-summary {
-  margin-top: 8px;
-  font-size: 1.0625rem;
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
-.panel-stub {
-  margin-top: 24px;
-  padding: 16px;
-  border: 1px dashed var(--tint-line);
-  border-radius: 12px;
-  color: var(--ink-soft);
-}
-
-.panel section {
-  margin-top: 28px;
-}
-
-.panel ul {
-  padding-left: 20px;
-}
-
-.panel li {
-  margin-top: 6px;
-}
-
-.panel a {
-  color: var(--tint-ink);
-}
-
-.tradeoff {
-  margin-top: 12px;
-  padding: 12px 16px;
-  border-radius: 12px;
-  background: var(--tint);
-}
-
-.tradeoff h5 {
-  margin-top: 8px;
-  font-size: 0.875rem;
-}
-
-@media (max-width: 720px) {
-  .panel {
-    inset: auto 0 0;
-    width: auto;
-    height: 55%;
-    border-left: 0;
+@keyframes appear-open {
+  from {
+    opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .area-overview,
-  .area-detail {
-    transition: none;
+  .bubble,
+  .bubble .bubble,
+  .bubble-face {
+    animation: none;
   }
 }

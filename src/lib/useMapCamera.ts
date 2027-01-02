@@ -1,53 +1,68 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { useReactFlow } from '@xyflow/react'
-import { areaRect, groupRect, mapRect } from './layout'
-import { toHash, type MapLocation } from './location'
+import { useReactFlow, useReactFlowStoreApi } from '@xyflow/react'
+import { bubbleInView } from './bubbles'
+import { bubblesOn, groupRect, mapRect } from './layout'
+import { pathOf, replaceLocation, toHash, type MapLocation } from './location'
 
-// Keep in step with the detail panel's size in index.css.
-const NARROW_SCREEN = '(max-width: 720px)'
-const PANEL_WIDTH = 440
-const PANEL_HEIGHT_NARROW = 0.55
-// Leaves room for the zoom controls.
-const BOTTOM_PADDING = 64
-
-/** Keeps the viewport pointed at the current location. */
-export function useMapCamera({ map, group, area, topic }: MapLocation) {
+/** Points the viewport at the current location, and keeps that in step with the viewport. */
+export function useMapCamera(location: MapLocation) {
   const { fitBounds, viewportInitialized } = useReactFlow()
-  const shownMap = useRef(map)
-  const isPanelOpen = Boolean(topic)
+  const { viewportStore } = useReactFlowStoreApi()
+  const shownMap = useRef(location.map)
+  /** The place the user moved to by hand, which the camera must not re-centre. */
+  const followed = useRef<string>(undefined)
+  /** Identifies the camera's latest move while it is running. */
+  const flight = useRef<object>(undefined)
 
   const focus = useCallback(() => {
-    const narrow = window.matchMedia(NARROW_SCREEN).matches
+    const { map, group, trail } = location
+    const bubble = trail.at(-1)
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     // Panning between separate maps would be meaningless, so cut instead.
     const changedMap = shownMap.current !== map
     shownMap.current = map
-    const target = area ? areaRect(area) : group ? groupRect(group) : mapRect(map)
-    void fitBounds(target, {
-      duration: reduceMotion || changedMap ? 0 : 600,
-      padding: {
-        top: '24px',
-        left: '24px',
-        right: isPanelOpen && !narrow ? `${PANEL_WIDTH + 24}px` : '24px',
-        bottom:
-          isPanelOpen && narrow
-            ? `${window.innerHeight * PANEL_HEIGHT_NARROW + 16}px`
-            : `${BOTTOM_PADDING}px`,
-      },
+    // With nothing inside to make room for, show more of the surroundings.
+    const isLeaf = bubble?.children.length === 0
+    const margin = isLeaf ? '14%' : '24px'
+
+    const thisFlight = {}
+    flight.current = thisFlight
+    void fitBounds(bubble?.rect ?? (group ? groupRect(group) : mapRect(map)), {
+      duration: reduceMotion || changedMap ? 0 : 800,
+      // The bottom leaves room for the zoom controls.
+      padding: { top: margin, left: margin, right: margin, bottom: isLeaf ? margin : '64px' },
+    }).finally(() => {
+      if (flight.current === thisFlight) flight.current = undefined
     })
-  }, [map, group, area, isPanelOpen, fitBounds])
+  }, [location, fitBounds])
 
   useEffect(() => {
-    if (viewportInitialized) focus()
-  }, [viewportInitialized, focus])
+    if (!viewportInitialized) return
+    const isFollowed = followed.current === pathOf(location)
+    followed.current = undefined
+    if (!isFollowed) focus()
+  }, [viewportInitialized, location, focus])
 
   /** Navigate, or re-centre if we are already there but have panned away. */
-  return useCallback(
-    (nextId: string, nextTopicId?: string) => {
-      const next = toHash(nextId, nextTopicId)
-      if (next === toHash(area?.id ?? group?.id ?? map.id, topic?.id)) focus()
-      else window.location.hash = next
+  const navigate = useCallback(
+    (path: string) => {
+      if (path === pathOf(location)) focus()
+      else window.location.hash = toHash(path)
     },
-    [map, group, area, topic, focus],
+    [location, focus],
   )
+
+  /** Zooming or panning by hand updates the location to whatever is now in view. */
+  const follow = useCallback(() => {
+    if (flight.current) return
+    const bubble = bubbleInView(bubblesOn(location.map), viewportStore.getState())
+    // Small moves around a group or a whole map don't leave it.
+    if (!bubble && location.trail.length === 0) return
+    const path = bubble?.path ?? location.map.id
+    if (path === pathOf(location)) return
+    followed.current = path
+    replaceLocation(path)
+  }, [location, viewportStore])
+
+  return { navigate, follow }
 }
