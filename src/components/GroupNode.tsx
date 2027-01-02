@@ -11,8 +11,7 @@ export function GroupNode({ data: { group, handles } }: NodeProps<GroupNodeType>
   return (
     <section className="group" style={{ '--hue': group.hue } as CSSProperties}>
       <button className="group-header" onClick={() => navigate(group.id)}>
-        <strong>{group.title}</strong>
-        <span>{group.tagline}</span>
+        {group.title}
       </button>
       <MapHandles handles={handles} />
     </section>

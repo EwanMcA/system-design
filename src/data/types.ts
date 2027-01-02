@@ -32,7 +32,6 @@ export interface Group {
   /** Unique across all maps. Used in the URL, so changing it breaks links. */
   id: string
   title: string
-  tagline: string
   map: AreaMap['id']
   /** OKLCH hue (0-360) that the group's colours are derived from. */
   hue: number

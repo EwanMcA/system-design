@@ -20,14 +20,8 @@ export const conceptsMap: AreaMap = { id: 'concepts', title: 'Concepts' }
 export const maps: AreaMap[] = [systemMap, conceptsMap]
 
 export const groups: Group[] = [
-  {
-    id: 'application',
-    title: 'Application',
-    tagline: 'Usually one deployable',
-    map: 'system',
-    hue: 125,
-  },
-  { id: 'data', title: 'Data stores', tagline: 'Where state lives', map: 'system', hue: 265 },
+  { id: 'application', title: 'Application', map: 'system', hue: 125 },
+  { id: 'data', title: 'Data stores', map: 'system', hue: 265 },
 ]
 
 export const areas: Area[] = [
