@@ -8,6 +8,7 @@ import { messaging } from './areas/messaging'
 import { distributed } from './areas/distributed'
 import { reliability } from './areas/reliability'
 import { observability } from './areas/observability'
+import { runtime } from './areas/runtime'
 import { security } from './areas/security'
 import type { Area, AreaMap, Connection, Group, Topic } from './types'
 
@@ -33,6 +34,7 @@ export const areas: Area[] = [
   edge,
   api,
   businessLogic,
+  runtime,
   storage,
   databases,
   caching,

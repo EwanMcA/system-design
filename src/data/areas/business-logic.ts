@@ -10,29 +10,24 @@ export const businessLogic: Area = {
   hue: 110,
   topics: [
     {
-      id: 'monolith-microservices',
-      title: 'Monolith vs microservices',
-      summary: 'Independent deployment and scaling, paid for in distribution.',
+      id: 'domain-boundaries',
+      title: 'Domain boundaries',
+      summary: 'Which module owns which data and rules, and how they interact.',
     },
     {
-      id: 'scaling',
-      title: 'Vertical & horizontal scaling',
-      summary: 'Bigger machines or more of them, and why statelessness helps.',
+      id: 'concurrency-control',
+      title: 'Concurrency control',
+      summary: 'Optimistic or pessimistic locking, to stop double bookings.',
     },
     {
-      id: 'service-discovery',
-      title: 'Service discovery',
-      summary: 'How instances find each other as they come and go.',
+      id: 'state-machines',
+      title: 'State machines',
+      summary: 'Explicit states and transitions for orders, payments and the like.',
     },
     {
-      id: 'autoscaling',
-      title: 'Autoscaling',
-      summary: 'Scaling signals, warm-up time and protecting what is downstream.',
-    },
-    {
-      id: 'serverless',
-      title: 'Containers & serverless',
-      summary: 'Control versus operational effort, and the cost of cold starts.',
+      id: 'background-jobs',
+      title: 'Background jobs',
+      summary: 'Moving slow or scheduled work out of the request path.',
     },
   ],
 }
