@@ -18,7 +18,7 @@ it('resolves groups, and the group an area is nested in', () => {
   expect(ids(toHash('application'))).toEqual(['system', undefined, undefined])
   expect(parseHash(toHash('application')).group?.id).toBe('application')
   expect(parseHash(toHash('api', 'pagination')).group?.id).toBe('application')
-  expect(parseHash(toHash('caching')).group).toBeUndefined()
+  expect(parseHash(toHash('edge')).group).toBeUndefined()
 })
 
 it('falls back to the nearest level that exists', () => {

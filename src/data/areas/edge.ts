@@ -17,6 +17,7 @@ export const edge: Area = {
       id: 'cdn-basics',
       title: 'CDN basics',
       summary: 'Points of presence cache content close to users and shield the origin.',
+      related: ['edge/cache-control', 'caching/cache-layers'],
     },
     {
       id: 'push-vs-pull',
@@ -27,6 +28,7 @@ export const edge: Area = {
       id: 'cache-control',
       title: 'Cache headers & purging',
       summary: 'TTLs, validators, versioned URLs and explicit invalidation.',
+      related: ['caching/invalidation', 'caching/cache-layers'],
     },
     {
       id: 'edge-compute',

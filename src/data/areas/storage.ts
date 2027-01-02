@@ -6,7 +6,7 @@ export const storage: Area = {
   tagline: 'Blobs, files and finding things',
   map: 'system',
   group: 'data',
-  cell: { col: 3, row: 1 },
+  cell: { col: 2, row: 2 },
   hue: 60,
   topics: [
     {

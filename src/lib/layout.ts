@@ -5,7 +5,7 @@ import type { Area, AreaMap, Connection, Group } from '../data/types'
 
 export const AREA_WIDTH = 600
 export const AREA_HEIGHT = 520
-const GAP_X = 240
+const GAP_X = 300
 const GAP_Y = 100
 const GROUP_PADDING = 32
 // Keep in step with .group-header in index.css.

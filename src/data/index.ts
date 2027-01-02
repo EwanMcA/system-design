@@ -50,8 +50,9 @@ export const connections: Connection[] = [
   { from: 'api', to: 'business-logic', label: 'calls' },
   { from: 'application', to: 'messaging', label: 'async work' },
   { from: 'application', to: 'caching', label: 'hot reads' },
-  { from: 'caching', to: 'data', label: 'on a miss' },
-  { from: 'application', to: 'data', label: 'read, write' },
+  { from: 'caching', to: 'databases', label: 'on a miss' },
+  { from: 'application', to: 'databases', label: 'read, write' },
+  { from: 'application', to: 'storage', label: 'files, search' },
 ]
 
 export function findMap(mapId: string): AreaMap | undefined {

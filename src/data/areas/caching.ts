@@ -5,6 +5,7 @@ export const caching: Area = {
   title: 'Caching',
   tagline: 'Trading freshness for speed',
   map: 'system',
+  group: 'data',
   cell: { col: 2, row: 0 },
   hue: 30,
   topics: [
@@ -12,6 +13,7 @@ export const caching: Area = {
       id: 'cache-layers',
       title: 'Cache layers',
       summary: 'Browser, CDN, in-process, distributed and database caches.',
+      related: ['edge/cdn-basics', 'edge/cache-control', 'caching/caching-strategies'],
     },
     {
       id: 'caching-strategies',
