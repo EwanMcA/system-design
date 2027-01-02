@@ -45,8 +45,9 @@ button {
   cursor: pointer;
 }
 
-/* Anything tinted with an area's colour sets --hue inline. */
+/* Anything tinted with its own colour sets --hue inline. */
 .area,
+.group,
 .panel {
   --tint: light-dark(oklch(0.93 0.045 var(--hue)), oklch(0.28 0.045 var(--hue)));
   --tint-line: light-dark(oklch(0.72 0.1 var(--hue)), oklch(0.5 0.09 var(--hue)));
@@ -74,7 +75,7 @@ button {
   font-size: 1.125rem;
 }
 
-.header nav {
+.tabs {
   display: flex;
   gap: 4px;
   padding: 3px;
@@ -82,24 +83,29 @@ button {
   background: var(--ground);
 }
 
-.header nav button {
+.tabs button {
   padding: 4px 14px;
   border-radius: 7px;
   color: var(--ink-soft);
 }
 
-.header nav button[aria-current] {
+.tabs button[aria-current] {
   background: var(--surface);
   color: var(--ink);
   font-weight: 600;
 }
 
-.header-area {
+.breadcrumb {
   color: var(--ink-soft);
 }
 
-.header nav button:hover,
-.header-area:hover {
+.breadcrumb button + button::before {
+  content: '›';
+  margin: 0 8px;
+}
+
+.tabs button:hover,
+.breadcrumb button:hover {
   color: var(--ink);
 }
 
@@ -138,8 +144,44 @@ button {
 }
 
 /* React Flow turns pointer events off on nodes that can't be selected. */
-.area button {
+.area button,
+.group button {
   pointer-events: all;
+}
+
+/* The group's areas are separate nodes, drawn on top of this frame. */
+.group {
+  position: relative;
+  height: 100%;
+  border: 3px dashed var(--tint-line);
+  border-radius: 48px;
+  background: color-mix(in oklab, var(--tint) 45%, var(--ground));
+  color: var(--tint-ink);
+}
+
+/* Keep the height in step with GROUP_HEADER in layout.ts. */
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  height: 117px;
+  padding: 0 40px;
+  border-radius: 45px 45px 0 0;
+  font-size: 26px;
+  line-height: 1.2;
+  text-align: right;
+}
+
+.group-header:hover {
+  background: var(--tint);
+}
+
+.group-header strong {
+  font-size: 64px;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .area-overview,
@@ -177,6 +219,10 @@ button {
   font-size: 72px;
   font-weight: 700;
   line-height: 1.05;
+}
+
+.area[data-nested] .area-title {
+  font-size: 56px;
 }
 
 .area-tagline {

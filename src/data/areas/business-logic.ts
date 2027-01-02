@@ -1,18 +1,14 @@
 import type { Area } from '../types'
 
-export const services: Area = {
-  id: 'services',
-  title: 'Services & compute',
-  tagline: 'Where the logic runs',
+export const businessLogic: Area = {
+  id: 'business-logic',
+  title: 'Business logic',
+  tagline: 'Where the work is done',
   map: 'system',
-  cell: { col: 2, row: 0 },
+  group: 'application',
+  cell: { col: 1, row: 1 },
   hue: 110,
   topics: [
-    {
-      id: 'load-balancing',
-      title: 'Load balancing',
-      summary: 'L4 versus L7, algorithms, health checks and sticky sessions.',
-    },
     {
       id: 'monolith-microservices',
       title: 'Monolith vs microservices',

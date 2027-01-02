@@ -2,8 +2,8 @@ import type { Area } from '../types'
 
 export const edge: Area = {
   id: 'edge',
-  title: 'Edge & CDN',
-  tagline: 'Serving users from nearby',
+  title: 'Edge & traffic',
+  tagline: 'Everything in front of your code',
   map: 'system',
   cell: { col: 0, row: 0 },
   hue: 200,
@@ -37,6 +37,16 @@ export const edge: Area = {
       id: 'geo-routing',
       title: 'Geo routing',
       summary: 'Anycast and latency-based DNS to pick the closest location.',
+    },
+    {
+      id: 'load-balancing',
+      title: 'Load balancing',
+      summary: 'L4 versus L7, algorithms, health checks and sticky sessions.',
+    },
+    {
+      id: 'api-gateway',
+      title: 'API gateway',
+      summary: 'One front door for routing, auth, quotas and aggregation.',
     },
   ],
 }

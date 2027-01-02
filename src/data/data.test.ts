@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { areas, connections, maps, findArea, findTopic } from './index'
+import { footprint, facingHandles } from '../lib/layout'
+import { areas, connections, findArea, findGroup, findTopic, groups, maps } from './index'
 
 const duplicates = (values: string[]) =>
   values.filter((value, index) => values.indexOf(value) !== index)
 
+const isWithin = (value: number, range: number[]) =>
+  value >= range[0] && value <= range[range.length - 1]
+
 describe('map data', () => {
-  it('has unique map and area ids, and no overlapping areas', () => {
-    expect(duplicates([...maps, ...areas].map(({ id }) => id))).toEqual([])
+  it('has unique map, group and area ids, and no overlapping areas', () => {
+    expect(duplicates([...maps, ...groups, ...areas].map(({ id }) => id))).toEqual([])
     expect(duplicates(areas.map(({ map, cell }) => `${map} ${cell.col},${cell.row}`))).toEqual([])
   })
 
@@ -17,7 +21,7 @@ describe('map data', () => {
   })
 
   it('uses URL-safe ids', () => {
-    for (const { id } of areas.flatMap((area) => [area, ...area.topics])) {
+    for (const { id } of [...groups, ...areas.flatMap((area) => [area, ...area.topics])]) {
       expect(id).toMatch(/^[a-z0-9-]+$/)
     }
   })
@@ -33,14 +37,37 @@ describe('map data', () => {
     expect(broken).toEqual([])
   })
 
-  it('only connects areas that exist and are neighbours on the same map', () => {
+  it('only nests areas in groups on the same map, and has no empty groups', () => {
+    for (const area of areas.filter(({ group }) => group)) {
+      expect(findGroup(area.group!)?.map, area.id).toBe(area.map)
+    }
+    for (const { id } of groups) {
+      expect(areas.some(({ group }) => group === id), id).toBe(true)
+    }
+  })
+
+  it('keeps other areas out of each group frame', () => {
+    for (const group of groups) {
+      const { cols, rows } = footprint(group.id)
+      const intruders = areas.filter(
+        ({ map, cell, group: parent }) =>
+          map === group.map &&
+          parent !== group.id &&
+          isWithin(cell.col, cols) &&
+          isWithin(cell.row, rows),
+      )
+      expect(intruders.map(({ id }) => id), group.id).toEqual([])
+    }
+  })
+
+  it('only connects places on the same map with a clear line between them', () => {
     for (const { from, to } of connections) {
-      const a = findArea(from)
-      const b = findArea(to)
-      if (!a || !b) throw new Error(`Unknown area in connection ${from} -> ${to}`)
-      expect(a.map, `${from} -> ${to}`).toBe(b.map)
-      const distance = Math.abs(a.cell.col - b.cell.col) + Math.abs(a.cell.row - b.cell.row)
-      expect(distance, `${from} -> ${to}`).toBe(1)
+      const name = `${from} -> ${to}`
+      const map = (findArea(from) ?? findGroup(from))?.map
+      expect(map, name).toBeDefined()
+      expect((findArea(to) ?? findGroup(to))?.map, name).toBe(map)
+
+      expect(facingHandles(from, to), name).toBeDefined()
     }
   })
 })

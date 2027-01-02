@@ -22,9 +22,20 @@ export interface Topic {
 
 /** One of the separate maps, shown as tabs. */
 export interface AreaMap {
-  /** Shares the URL's first segment with area ids, so must differ from them. */
+  /** Shares the URL's first segment with group and area ids, so must differ. */
   id: 'system' | 'concepts'
   title: string
+}
+
+/** An outer bubble. It is drawn as a frame around the areas that name it. */
+export interface Group {
+  /** Unique across all maps. Used in the URL, so changing it breaks links. */
+  id: string
+  title: string
+  tagline: string
+  map: AreaMap['id']
+  /** OKLCH hue (0-360) that the group's colours are derived from. */
+  hue: number
 }
 
 export interface Area {
@@ -33,6 +44,8 @@ export interface Area {
   title: string
   tagline: string
   map: AreaMap['id']
+  /** Id of the group this area is nested in. */
+  group?: string
   /** Position on that map's grid, zero-based. */
   cell: { col: number; row: number }
   /** OKLCH hue (0-360) that the area's colours are derived from. */
@@ -40,9 +53,14 @@ export interface Area {
   topics: Topic[]
 }
 
-/** An arrow between two neighbouring areas on the same map. */
+/**
+ * An arrow between two areas or groups on the same map. They must share a row
+ * or column with nothing in between. If several would do, the first is used.
+ */
 export interface Connection {
+  /** Area or group id. */
   from: string
+  /** Area or group id. */
   to: string
   label: string
 }

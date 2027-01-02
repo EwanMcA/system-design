@@ -1,10 +1,12 @@
 import { useMemo, useSyncExternalStore } from 'react'
-import { findArea, findMap, findTopic, systemMap } from '../data'
-import type { Area, AreaMap, Topic } from '../data/types'
+import { findArea, findGroup, findMap, findTopic, systemMap } from '../data'
+import type { Area, AreaMap, Group, Topic } from '../data/types'
 
-/** What we are looking at. No area means the whole of `map`. */
+/** What we are looking at. The most specific field present is the target. */
 export interface MapLocation {
   map: AreaMap
+  /** Also set for an area that is nested in a group. */
+  group?: Group
   area?: Area
   topic?: Topic
 }
@@ -17,11 +19,12 @@ export function parseHash(hash: string): MapLocation {
   const [id, topicId] = hash.replace(/^#\/?/, '').split('/')
   const area = findArea(id)
   const topic = area && topicId ? findTopic(area.id, topicId) : undefined
-  const map = findMap(area?.map ?? id) ?? systemMap
-  return { map, area, topic }
+  const group = findGroup(area ? (area.group ?? '') : id)
+  const map = findMap(area?.map ?? group?.map ?? id) ?? systemMap
+  return { map, group, area, topic }
 }
 
-/** Takes a map or area id. The system map is the home page, so it gets `#/`. */
+/** Takes a map, group or area id. The system map is the home page, so it gets `#/`. */
 export function toHash(id: string, topicId?: string): string {
   if (id === systemMap.id) return '#/'
   return '#/' + [id, topicId].filter(Boolean).join('/')

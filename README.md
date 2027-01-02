@@ -4,8 +4,9 @@ An interactive map of system design. Each area is a region you can zoom into to
 find its topics, and each topic opens notes on concepts, trade-offs and
 interview tips. There are two maps, shown as tabs:
 
-- **System:** the parts a request passes through, such as the edge, the API
-  layer, caching and databases, with arrows between them.
+- **System:** the parts a request passes through, with arrows between them.
+  Related areas are nested in an outer bubble, such as the API layer and
+  business logic inside Application.
 - **Concepts:** what applies to all of those parts, such as reliability and
   security.
 
@@ -35,7 +36,10 @@ All content is typed data in `src/data`:
   for about eight topics at its current size.
 - **A new area:** add a file in `src/data/areas`, choose its `map`,
   give it a free grid `cell`, and list it in `src/data/index.ts`.
-- **An arrow between areas:** add to `connections` in `src/data/index.ts`.
+- **An outer bubble:** add to `groups` in `src/data/index.ts` and set `group` on
+  each area inside it. It is drawn around those areas, so give them adjacent
+  cells.
+- **An arrow between areas or groups:** add to `connections` in `src/data/index.ts`.
 
 `npm test` catches broken links, duplicate ids and overlapping areas.
 

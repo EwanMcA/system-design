@@ -5,6 +5,7 @@ export const api: Area = {
   title: 'API layer',
   tagline: 'The contract with clients',
   map: 'system',
+  group: 'application',
   cell: { col: 1, row: 0 },
   hue: 145,
   topics: [
@@ -12,11 +13,6 @@ export const api: Area = {
       id: 'api-styles',
       title: 'REST, GraphQL, gRPC',
       summary: 'Resource, query and procedure styles, and who each one suits.',
-    },
-    {
-      id: 'api-gateway',
-      title: 'API gateway',
-      summary: 'One front door for routing, auth, quotas and aggregation.',
     },
     {
       id: 'rate-limiting',

@@ -5,7 +5,8 @@ export const databases: Area = {
   title: 'Databases',
   tagline: 'The source of truth',
   map: 'system',
-  cell: { col: 2, row: 1 },
+  group: 'data',
+  cell: { col: 3, row: 0 },
   hue: 265,
   topics: [
     {

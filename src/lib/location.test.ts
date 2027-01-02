@@ -14,6 +14,13 @@ it('round-trips maps, areas and topics', () => {
   expect(ids(toHash('security', 'ddos'))).toEqual(['concepts', 'security', 'ddos'])
 })
 
+it('resolves groups, and the group an area is nested in', () => {
+  expect(ids(toHash('application'))).toEqual(['system', undefined, undefined])
+  expect(parseHash(toHash('application')).group?.id).toBe('application')
+  expect(parseHash(toHash('api', 'pagination')).group?.id).toBe('application')
+  expect(parseHash(toHash('caching')).group).toBeUndefined()
+})
+
 it('falls back to the nearest level that exists', () => {
   expect(ids('')).toEqual(['system', undefined, undefined])
   expect(ids('#/nope/eviction')).toEqual(['system', undefined, undefined])

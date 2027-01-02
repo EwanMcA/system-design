@@ -12,8 +12,9 @@ import {
 import type { AreaMap } from '../data/types'
 import { AREA_HEIGHT, AREA_WIDTH, mapElements } from '../lib/layout'
 import { AreaNode } from './AreaNode'
+import { GroupNode } from './GroupNode'
 
-const nodeTypes: NodeTypes = { area: AreaNode }
+const nodeTypes: NodeTypes = { area: AreaNode, frame: GroupNode }
 
 /**
  * Semantic zoom: show topics once a single area fills a good part of the

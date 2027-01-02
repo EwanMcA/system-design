@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useReactFlow } from '@xyflow/react'
-import { areaRect, mapRect } from './layout'
+import { areaRect, groupRect, mapRect } from './layout'
 import { toHash, type MapLocation } from './location'
 
 // Keep in step with the detail panel's size in index.css.
@@ -11,7 +11,7 @@ const PANEL_HEIGHT_NARROW = 0.55
 const BOTTOM_PADDING = 64
 
 /** Keeps the viewport pointed at the current location. */
-export function useMapCamera({ map, area, topic }: MapLocation) {
+export function useMapCamera({ map, group, area, topic }: MapLocation) {
   const { fitBounds, viewportInitialized } = useReactFlow()
   const shownMap = useRef(map)
   const isPanelOpen = Boolean(topic)
@@ -22,7 +22,8 @@ export function useMapCamera({ map, area, topic }: MapLocation) {
     // Panning between separate maps would be meaningless, so cut instead.
     const changedMap = shownMap.current !== map
     shownMap.current = map
-    void fitBounds(area ? areaRect(area) : mapRect(map), {
+    const target = area ? areaRect(area) : group ? groupRect(group) : mapRect(map)
+    void fitBounds(target, {
       duration: reduceMotion || changedMap ? 0 : 600,
       padding: {
         top: '24px',
@@ -34,7 +35,7 @@ export function useMapCamera({ map, area, topic }: MapLocation) {
             : `${BOTTOM_PADDING}px`,
       },
     })
-  }, [map, area, isPanelOpen, fitBounds])
+  }, [map, group, area, isPanelOpen, fitBounds])
 
   useEffect(() => {
     if (viewportInitialized) focus()
@@ -44,9 +45,9 @@ export function useMapCamera({ map, area, topic }: MapLocation) {
   return useCallback(
     (nextId: string, nextTopicId?: string) => {
       const next = toHash(nextId, nextTopicId)
-      if (next === toHash(area?.id ?? map.id, topic?.id)) focus()
+      if (next === toHash(area?.id ?? group?.id ?? map.id, topic?.id)) focus()
       else window.location.hash = next
     },
-    [map, area, topic, focus],
+    [map, group, area, topic, focus],
   )
 }

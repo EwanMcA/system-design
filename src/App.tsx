@@ -18,16 +18,19 @@ export default function App() {
 function MapApp() {
   const location = useMapLocation()
   const navigate = useMapCamera(location)
-  const { map, area, topic } = location
+  const { map, group, area, topic } = location
 
-  // Escape steps out one level: topic, then area, then the whole map.
+  // Escape steps out one level: topic, area, group, then the whole map.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') navigate(area && topic ? area.id : map.id)
+      if (event.key !== 'Escape') return
+      if (area && topic) navigate(area.id)
+      else if (area && group) navigate(group.id)
+      else navigate(map.id)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [navigate, map, area, topic])
+  }, [navigate, map, group, area, topic])
 
   return (
     <NavigateContext value={navigate}>
@@ -35,7 +38,7 @@ function MapApp() {
         <h1>
           <button onClick={() => navigate(systemMap.id)}>The big map of system design</button>
         </h1>
-        <nav aria-label="Maps">
+        <nav className="tabs" aria-label="Maps">
           {maps.map(({ id, title }) => (
             <button
               key={id}
@@ -46,10 +49,17 @@ function MapApp() {
             </button>
           ))}
         </nav>
-        {area && (
-          <button className="header-area" onClick={() => navigate(area.id)}>
-            {area.title}
-          </button>
+        {(group || area) && (
+          <nav className="breadcrumb" aria-label="Breadcrumb">
+            {[group, area].map(
+              (place) =>
+                place && (
+                  <button key={place.id} onClick={() => navigate(place.id)}>
+                    {place.title}
+                  </button>
+                ),
+            )}
+          </nav>
         )}
       </header>
       <SystemMap map={map} isTopicOpen={Boolean(topic)} />

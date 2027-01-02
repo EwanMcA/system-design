@@ -1,19 +1,23 @@
 import type { CSSProperties } from 'react'
-import { Handle, Position, type NodeProps } from '@xyflow/react'
+import type { NodeProps } from '@xyflow/react'
 import { useNavigate } from '../lib/navigation'
 import type { AreaNode as AreaNodeType } from '../lib/layout'
-
-const SIDES = [Position.Top, Position.Right, Position.Bottom, Position.Left]
+import { MapHandles } from './MapHandles'
 
 /**
  * One area of the map. Both zoom levels are always rendered; the `data-zoom`
  * attribute on the map decides which one CSS shows.
  */
-export function AreaNode({ data: { area } }: NodeProps<AreaNodeType>) {
+export function AreaNode({ data }: NodeProps<AreaNodeType>) {
+  const { area } = data
   const navigate = useNavigate()
 
   return (
-    <section className="area" style={{ '--hue': area.hue } as CSSProperties}>
+    <section
+      className="area"
+      data-nested={area.group ? '' : undefined}
+      style={{ '--hue': area.hue } as CSSProperties}
+    >
       <button className="area-overview" onClick={() => navigate(area.id)}>
         <span className="area-title">{area.title}</span>
         <span className="area-tagline">{area.tagline}</span>
@@ -36,9 +40,7 @@ export function AreaNode({ data: { area } }: NodeProps<AreaNodeType>) {
         </ul>
       </div>
 
-      {SIDES.map((side) => (
-        <Handle key={side} id={side} type="source" position={side} isConnectable={false} />
-      ))}
+      <MapHandles handles={data.handles} />
     </section>
   )
 }
