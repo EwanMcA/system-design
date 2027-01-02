@@ -24,10 +24,22 @@ export const databases: Area = {
       title: 'Replication',
       summary: 'Copies of data for availability and read scale.',
       concepts: [
-        'Single-leader: all writes go to one node and are streamed to read replicas.',
-        'Multi-leader: several nodes accept writes, so conflicts must be detected and resolved.',
-        'Leaderless: clients write to and read from several nodes. With N replicas, choosing W + R > N makes read and write sets overlap.',
-        'Replication lag: an asynchronous replica can return old data, which breaks read-your-own-writes unless you route around it.',
+        {
+          title: 'Single-leader',
+          text: 'All writes go to one node and are streamed to read replicas.',
+        },
+        {
+          title: 'Multi-leader',
+          text: 'Several nodes accept writes, so conflicts must be detected and resolved.',
+        },
+        {
+          title: 'Leaderless',
+          text: 'Clients write to and read from several nodes. With N replicas, choosing W + R > N makes read and write sets overlap.',
+        },
+        {
+          title: 'Replication lag',
+          text: 'An asynchronous replica can return old data, which breaks read-your-own-writes unless you route around it.',
+        },
       ],
       tradeoffs: [
         {

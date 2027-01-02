@@ -2,9 +2,10 @@ import type { CSSProperties } from 'react'
 import { MarkerType, Position, type Edge, type Node, type Rect } from '@xyflow/react'
 import { areas, connections, findArea, findGroup, groups } from '../data'
 import type { Area, AreaMap, Connection, Group } from '../data/types'
+import { areaBubble, BUBBLE_HEIGHT, BUBBLE_WIDTH, flatten, type Bubble } from './bubbles'
 
-export const AREA_WIDTH = 600
-export const AREA_HEIGHT = 520
+const AREA_WIDTH = BUBBLE_WIDTH
+const AREA_HEIGHT = BUBBLE_HEIGHT
 const GAP_X = 300
 const GAP_Y = 100
 const GROUP_PADDING = 32
@@ -18,15 +19,32 @@ export interface HandleSpec {
   style: CSSProperties
 }
 
-export type AreaNode = Node<{ area: Area; handles: HandleSpec[] }, 'area'>
+export type AreaNode = Node<{ bubble: Bubble; handles: HandleSpec[] }, 'area'>
 export type GroupNode = Node<{ group: Group; handles: HandleSpec[] }, 'frame'>
 
 const cellX = (col: number) => col * (AREA_WIDTH + GAP_X)
 const cellY = (row: number) => row * (AREA_HEIGHT + GAP_Y)
 
-export function areaRect({ cell }: Area): Rect {
-  return { x: cellX(cell.col), y: cellY(cell.row), width: AREA_WIDTH, height: AREA_HEIGHT }
-}
+const bubbles = new Map(
+  areas.map((area) => [
+    area.id,
+    areaBubble(area, { x: cellX(area.cell.col), y: cellY(area.cell.row) }),
+  ]),
+)
+
+export const bubbleFor = ({ id }: Area): Bubble => bubbles.get(id)!
+
+/** The outermost bubbles of a map. */
+export const bubblesOn = ({ id }: AreaMap): Bubble[] =>
+  areas.filter(({ map }) => map === id).map(bubbleFor)
+
+const smallestWidth = Math.min(
+  ...[...bubbles.values()].flatMap(flatten).map(({ rect }) => rect.width),
+)
+/** Lets the deepest bubble fill a very large screen. */
+export const maxZoom = 4000 / smallestWidth
+
+const areaRect = (area: Area): Rect => bubbleFor(area).rect
 
 function boundsOf(rects: Rect[]): Rect {
   const x = Math.min(...rects.map((rect) => rect.x))
@@ -94,8 +112,13 @@ function handlesFor(id: string, rect: Rect): HandleSpec[] {
 const place = ({ x, y, width, height }: Rect) => ({ position: { x, y }, width, height })
 
 function toAreaNode(area: Area): AreaNode {
-  const rect = areaRect(area)
-  return { id: area.id, type: 'area', ...place(rect), data: { area, handles: handlesFor(area.id, rect) } }
+  const bubble = bubbleFor(area)
+  return {
+    id: area.id,
+    type: 'area',
+    ...place(bubble.rect),
+    data: { bubble, handles: handlesFor(area.id, bubble.rect) },
+  }
 }
 
 function toGroupNode(group: Group): GroupNode {
